@@ -2135,8 +2135,8 @@ body:not(.start) .start-screen{display:none}
   //   Operations:      'eff:overview'  'eff:teams'  'eff:sl'  'eff:people'  'eff:trend'
   //   Intelligence:    'mgt:ghost' (Hours vs budget)  'mgt:seniority'  'mgt:flags'  'mgt:overview' (People overview, Risk Score)
   //   Time analysis:   'time:split'  'time:tasks'  'time:changes'  'time:projects'  'time:weeks'  'time:people'
-  // Locked now: every page that rates or compares named people.
-  const LOCKED = ['eff:people', 'mgt:ghost', 'mgt:seniority', 'mgt:overview', 'time:weeks', 'time:people'];
+  // Locked now: the pages in Intelligence and Time analysis that rate or compare named people.
+  const LOCKED = ['mgt:ghost', 'mgt:seniority', 'mgt:overview', 'time:weeks', 'time:people'];
   const isLocked = (mode, tab) => !Shell.mgtUnlocked && (LOCKED.includes(mode) || LOCKED.includes(mode + ':' + tab));
 
   const Shell = {
