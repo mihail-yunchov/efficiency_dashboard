@@ -1190,6 +1190,23 @@ body:not(.start) .start-screen{display:none}
 .ta-scope .src{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin:0 0 20px;padding:12px 16px;border:1px solid var(--line);border-radius:10px;background:#fff;color:#3f4b78}
 .ta-scope .src.warnbox{background:#fdf6e7;border-color:#f3e3bd;color:#6b4700}
 .ta-scope .src>span:first-child{flex:1 1 420px}
+.ta-scope #ta-proj td.wr{white-space:normal;max-width:150px;min-width:84px}
+.ta-scope #ta-proj th,.ta-scope #ta-proj td{padding-left:8px;padding-right:8px}
+.ta-scope #ta-proj table.pd{width:auto}
+.ta-scope #ta-proj table.pd th,.ta-scope #ta-proj table.pd td{padding:4px 7px;font-size:12.5px;line-height:1.25}
+.ta-scope #ta-proj table.pd th{white-space:normal;vertical-align:bottom}
+.ta-scope #ta-proj table.pd th.num{width:78px;min-width:60px;max-width:92px}
+.ta-scope #ta-proj table.pd td{white-space:nowrap}
+.ta-scope #ta-proj table.pd u{text-decoration-style:dotted;text-underline-offset:3px;cursor:help}
+@media(max-width:1680px){.ta-scope #ta-proj .barcell .bar{display:none}.ta-scope #ta-proj .barcell{justify-content:flex-end}.ta-scope #ta-proj td:has(>.barcell){min-width:0!important}}
+.ta-scope #ta-people table{width:100%}
+.ta-scope #ta-people th,.ta-scope #ta-people td{white-space:normal;padding-left:8px;padding-right:8px}
+.ta-scope #ta-people td.num{white-space:nowrap}
+.ta-scope #ta-people th{vertical-align:bottom;line-height:1.25}
+.ta-scope #ta-people td:nth-child(1){min-width:120px}
+.ta-scope #ta-people td:nth-child(2),.ta-scope #ta-people td:nth-child(11){min-width:110px}
+.ta-scope #ta-people td:has(>.barcell){min-width:104px!important}
+@media(max-width:1680px){.ta-scope #ta-proj td.wr{max-width:110px;min-width:70px;overflow-wrap:break-word}.ta-scope #ta-proj .nw td.pname{min-width:120px}.ta-scope #ta-proj td .tag{white-space:normal;display:inline-block}.ta-scope #ta-proj th{white-space:normal;vertical-align:bottom}}
 </style>
 </head>
 
@@ -2030,21 +2047,21 @@ body:not(.start) .start-screen{display:none}
   </section><details class="card" id="ta-sec-method">
     <summary>Method &amp; definitions</summary>
     <ul>
-      <li><b>Scope</b> — iTime rows whose <i>Direct Manager</i> (on that row) sits in the selected org root's tree. Moving people count only for the period they were in the org. Titles with Manager / Team Leader / Director are excluded.</li>
+      <li><b>Scope</b> — iTime rows whose <i>Direct Manager</i> (on that row) sits in the selected org root's tree. Moving people count only for the period they were in the org. Leads are excluded: titles with Team Leader, Director, Vice President or Manager. Project, Program, Account and Product Managers stay in, because there "Manager" is the job. <i>All SW, QA and PM</i> takes everyone in those roles, whoever they report to.</li>
       <li><b>Source</b> — the iTime and Efficiency sheets of the loaded workbook. One year at a time; rows with 0 hours are ignored. Name fixes live in CONFIG.NAME_ALIASES.</li>
-      <li><b>Role</b> — QA if the title contains "Quality Assurance", otherwise SW (SW Account Leads count as SW).</li>
+      <li><b>Role</b> — from the iTime job title. QA: Quality Assurance. SW: Survey Development, technology roles and SW Account Lead. PM: Project, Program, Account and Product Managers, Project Management Expert and Account Lead. Other: anything else.</li>
       <li><b>Net working hours</b> — all logged hours minus leave &amp; holidays (vacation, company holiday, illness, authorised/paid/unpaid leave, office closure). This is a share of <i>logged</i> time, not the BI chargeability formula.</li>
       <li><b>Admin &amp; management</b> — Admin project, task "Administration and management". <b>Training</b> — Admin project, training / trainer tasks. <b>Other non-project</b> — any other Admin task and the GOH BG On Bench codes.</li>
       <li><b>Closed projects</b> — job number (hyphens removed) found in the Efficiency sheet; complexity, type, client country and timings come from there.</li>
       <li><b>Not in Efficiency</b> — grouped by naming rules (editable in CONFIG at the top of the script): <i>Internal / SD dev</i> (P-codes, 24-072885-*, NGIE, Kalever, Metaforms, Consultancy); <i>Pooled admin jobs</i> (names with "admin" or "Flex jobs"); <i>Programs</i> (Coca-Cola/Coke, FRS, BAT, JTI, PMI, Imperial, MTN, Essilor, Pernod Ricard, BP); everything else is <i>Open / other projects</i>.</li>
       <li><b>Complexity comparison</b> — per JobBook, only hours logged by in-scope people inside the iTime file. Projects that started programming before the data year (the year holding most of the file's hours) miss their earlier hours, so they are off by default; the comparisons in Key insights and Client changes use the same rule.</li>
-      <li><b>Client changes</b> — closed projects only. Change hours = iTime task "Client changes work" by in-scope people; rounds = Zoho DIARY Client Changes. Expected change hours per project = mean change hours of closed projects with the same type &amp; complexity (≥ 5 projects; otherwise same type, otherwise all). "Total h vs comparable" = project hours ÷ median hours of the same peer group, averaged over the group's projects.</li>
-      <li><b>Phases</b> — set-up = from SW assignment (or, when the assignment date is after the 1st link, the first hour logged on the job) to the 1st link to RE; changes = 1st link to launch; field = launch to the end of the close-field month. A person's pipeline = closed projects where they are lead SW/QA in Efficiency or logged ≥ 4 h. Open projects and programs have no dates, so a week can be "No tracked project" while the person still worked on them.</li>
+      <li><b>Client changes</b> — closed projects only. SW and QA hours only, since PMs have no such task. Change hours = iTime task "Client changes work" by in-scope people; rounds = Zoho DIARY Client Changes. Expected change hours per project = mean change hours of closed projects with the same type &amp; complexity (≥ 5 projects; otherwise same type, otherwise all). "Total h vs comparable" = project hours ÷ median hours of the same peer group, averaged over the group's projects.</li>
+      <li><b>Phases</b> — set-up = from SW assignment (or, when the assignment date is after the 1st link, the first hour logged on the job) to the 1st link to RE; changes = 1st link to launch; field = launch to the end of the close-field month. A person's pipeline = closed projects where they are SW, QA or PM in Efficiency or logged ≥ 4 h. Open projects and programs have no dates, so a week can be "No tracked project" while the person still worked on them. For a PM the field phase is active work, not waiting.</li>
     </ul>
   </details></div>
 <div data-page="tasks" hidden><section class="card" id="ta-sec-tasks">
     <h2>Tasks by role<span class="scope">all filters</span></h2>
-    <p class="sub">iTime task × role (SW / QA), leave excluded. Non-project tasks (Admin project) are tagged. Click a task to filter the whole page by it.</p>
+    <p class="sub">iTime task × role, leave excluded. Non-project tasks (Admin project) are tagged. Click a task to filter the whole page by it.</p>
     <div id="ta-tasks"></div>
   </section><section class="card" id="ta-sec-cx">
     <h2>Closed projects by complexity<span class="scope">all filters · one project type</span></h2>
@@ -2053,7 +2070,7 @@ body:not(.start) .start-screen{display:none}
   </section></div>
 <div data-page="changes" hidden><section class="card" id="ta-sec-changes">
     <h2>Client changes<span class="scope">all filters except task &amp; group · closed projects</span></h2>
-    <p class="sub">Where client-change work comes from: hours our people logged on the iTime task "Client changes work", and the number of change rounds recorded in Zoho (DIARY Client Changes), per closed project. Click a row to see the projects behind it.</p>
+    <p class="sub">Where client-change work comes from: hours our SW and QA logged on the iTime task "Client changes work", and the number of change rounds recorded in Zoho (DIARY Client Changes), per closed project. Click a row to see the projects behind it.</p>
     <div class="readnote">
       <b class="h">How to read this — and what to watch out for</b>
       <ul>
@@ -2079,7 +2096,7 @@ body:not(.start) .start-screen{display:none}
   </section></div>
 <div data-page="people" hidden><section class="card" id="ta-sec-people">
     <h2>People<span class="scope">people filters</span></h2>
-    <p class="sub">One row per person in scope (TL / Managers / Directors excluded). Click a row to filter the page by that person.</p>
+    <p class="sub">One row per person in scope (TL / Managers / Directors excluded). "(2)" marks a second person with the same name. Click a row to filter the page by that person.</p>
     <div id="ta-people"></div>
   </section></div>
 </div></div>
@@ -2330,7 +2347,7 @@ body:not(.start) .start-screen{display:none}
         postMessage({ stage: 'Reading the workbook' });
         const wb = XLSX.read(data, { type: 'array', cellDates: true, cellText: false, cellHTML: false, cellFormula: false, dense: true, sheets: need });
         // From iTime only the columns the dashboard uses
-        const USED = ['FName', 'LName', 'Title', 'Direct Manager', 'BU (Employee)', 'Week End', 'Date', 'Project #', 'Project', 'Task', 'Hours'];
+        const USED = ['Employee ID', 'FName', 'LName', 'Title', 'Direct Manager', 'BU (Employee)', 'Week End', 'Date', 'Project #', 'Project', 'Task', 'Hours'];
         for (const name of need) {
           postMessage({ stage: 'Preparing ' + name.trim() });
           const all = XLSX.utils.sheet_to_json(wb.Sheets[name], { header: 1, defval: null, blankrows: false });
@@ -2384,6 +2401,7 @@ body:not(.start) .start-screen{display:none}
 
   // Two repairs on the iTime rows before anything is calculated:
   // 1. The same entry exported twice, once with "25-012345-01-01" and once with "250123450101": counted once.
+  // 3. Employee ID decides who is who: two people with one name are kept apart (the second gets "(2)"), one person with a new surname stays one person.
   // 2. Names where the export wrote "?" for a letter get the spelling used elsewhere, if exactly one name fits.
   function cleanITime(wb) {
     const g = (o, k) => o[k] ?? o[' ' + k];
@@ -2420,6 +2438,27 @@ body:not(.start) .start-screen{display:none}
         const to = fix.get(full(o)); if (!to) continue;
         const cut = String(g(o, 'FName')).trim().length, F = 'FName' in o ? 'FName' : ' FName', L = 'LName' in o ? 'LName' : ' LName';
         o[F] = to.slice(0, cut); o[L] = to.slice(cut + 1);
+      }
+    }
+    const byName = new Map(), byId = new Map(), add = (m, a, b, h) => { if (!m.has(a)) m.set(a, new Map()); const x = m.get(a); x.set(b, (x.get(b) || 0) + h); };
+    const idOf = o => { const v = g(o, 'Employee ID'); return v == null ? '' : String(v).trim().replace(/\.0+$/, ''); };
+    const scan = () => { byName.clear(); byId.clear(); for (const n of names) for (const o of Shell.rows(wb.Sheets[n])) { const id = idOf(o); if (!id) continue; const u = full(o), h = +g(o, 'Hours') || 0; add(byName, u, id, h); add(byId, id, u, h); } };
+    const top = m => [...m].sort((a, b) => b[1] - a[1])[0][0];
+    scan();
+    const ren = new Map();   // id -> the one name to use
+    if ([...byId.values()].some(m => m.size > 1)) {
+      const inEff = new Set(); for (const r of Shell.rows(wb.Sheets['Efficiency'])) for (const c of ['TEAM SW', 'TEAM QA', 'TEAM PM']) inEff.add(String(r[c] || '').trim().toUpperCase());
+      for (const [id, m] of byId) if (m.size > 1) ren.set(id, [...m.keys()].find(u => inEff.has(u)) || top(m));
+    }
+    const second = new Map();
+    for (const [u, m] of byName) if (m.size > 1) [...m].filter(([id]) => !ren.has(id)).sort((a, b) => b[1] - a[1]).slice(1).forEach(([id], i) => second.set(id, i + 2));
+    if (ren.size || second.size) {
+      const parts = new Map();
+      for (const n of names) for (const o of Shell.rows(wb.Sheets[n])) { const id = idOf(o); if (ren.has(id) && full(o) === ren.get(id) && !parts.has(id)) parts.set(id, [g(o, 'FName'), g(o, 'LName')]); }
+      for (const n of names) for (const o of Shell.rows(wb.Sheets[n])) {
+        const id = idOf(o), F = 'FName' in o ? 'FName' : ' FName', L = 'LName' in o ? 'LName' : ' LName';
+        if (parts.has(id)) [o[F], o[L]] = parts.get(id);
+        if (second.has(id)) o[L] = String(o[L]).trim() + ' (' + second.get(id) + ')';
       }
     }
     return out;
@@ -5752,9 +5791,15 @@ const CONFIG = {
   // Default org root: everyone whose Direct Manager (on the iTime row) sits in this person's tree
   ROOT: 'Pavlina Nikolova',
   // Titles excluded from the analysis (still usable as Manager filter values)
-  LEAD_TITLE_RE: /manager|team leader|director/i,
-  // Titles counted as QA; every other in-scope title counts as SW (incl. SW Account Lead)
-  QA_TITLE_RE: /quality assurance/i,
+  LEAD_TITLE_RE: /manager|team leader|director|vice president|svp/i,
+  // ... except these: "Manager" is their job, not a level
+  NOT_LEAD_RE: /^(?!.*(team leader|director|vice president)).*(project|program|account|product) manager/i,
+  // Role by job title, first match wins; any other title is "Other" (data, research, coding ...)
+  ROLE_RULES: [
+    ['QA', /quality assurance/i],
+    ['SW', /survey dev|sw account lead|technology|platform implementation|implementation engineer/i],
+    ['PM', /^(?!.*data solutions).*(project manag|program manager|account manager|product manager|account lead)/i],
+  ],
   // Admin-project tasks that are leave/holidays (removed from net working hours)
   LEAVE_TASK_RE: /vacation|holiday|illness|leave|office closure/i,
   // Admin-project tasks that are training
@@ -5792,6 +5837,14 @@ const CATS = [
 const CAT_IDX = Object.fromEntries(CATS.map((c, i) => [c.key, i]));
 const LEAVE = -1;
 const GROUP_TO_CAT = { 'Closed projects': 'closed', 'Open / other projects': 'open', 'Programs': 'program', 'Pooled admin jobs': 'pooled', 'Internal / SD dev': 'internal' };
+
+const ROLES = ['SW', 'QA', 'PM', 'Other'];
+const ALL = '*';   // "Organisation of": every SW, QA and PM in the file
+const roleOf = t => (CONFIG.ROLE_RULES.find(([, re]) => re.test(t)) || ['Other'])[0];
+const isLead = t => CONFIG.LEAD_TITLE_RE.test(t) && !CONFIG.NOT_LEAD_RE.test(t);
+const byRole = () => ({ SW: 0, QA: 0, PM: 0, Other: 0 });
+// Roles worth a column of their own for the current filters
+const rolesFor = (M, f) => f.role ? [f.role] : M.roles;
 
 const PHASES = ['Had a project in set-up', 'Only changes phase', 'Only field phase', 'No tracked project'];
 
@@ -5905,14 +5958,16 @@ function buildModel(itRows, effMap, root) {
   const stack = [root];
   while (stack.length) { const m = stack.pop(); for (const c of (kids.get(m) || [])) if (kids.has(c) && !scopeMgrs.has(c)) { scopeMgrs.add(c); stack.push(c); } }
 
+  const everyone = root === ALL;
   const people = [], pIdx = new Map(), mgrs = [], mIdx = new Map(), jobs = [], jIdx = new Map(), tasks = [], tIdx = new Map();
   const idx = (arr, map, key, mk) => { let i = map.get(key); if (i === undefined) { i = arr.length; arr.push(mk()); map.set(key, i); } return i; };
   const rows = [];
   let leadHours = 0;
   for (const r of itRows) {
-    if (!scopeMgrs.has(r.mgr)) continue;
-    if (CONFIG.LEAD_TITLE_RE.test(r.title) || r.name === root) { leadHours += r.h; continue; }
-    const p = idx(people, pIdx, r.name, () => ({ name: r.name, title: r.title, role: CONFIG.QA_TITLE_RE.test(r.title) ? 'QA' : 'SW', key: nameKey(r.name), mgrs: new Set() }));
+    if (!everyone && !scopeMgrs.has(r.mgr)) continue;
+    if (isLead(r.title) || r.name === root) { leadHours += r.h; continue; }
+    if (everyone && !pIdx.has(r.name) && roleOf(r.title) === 'Other') continue;
+    const p = idx(people, pIdx, r.name, () => ({ name: r.name, title: r.title, role: roleOf(r.title), key: nameKey(r.name), mgrs: new Set() }));
     const m = idx(mgrs, mIdx, r.mgr, () => r.mgr);
     people[p].mgrs.add(r.mgr); people[p].lastMgr = r.mgr; people[p].title = r.title;
     const t = idx(tasks, tIdx, r.task, () => r.task);
@@ -5955,7 +6010,10 @@ function buildModel(itRows, effMap, root) {
     };
     const keyToP = new Map(people.map((p, i) => [p.key, i]));
     const add = (pi, e) => { if (!assigned.has(pi)) assigned.set(pi, new Map()); if (!assigned.get(pi).has(e.jb)) assigned.get(pi).set(e.jb, win(e)); };
-    for (const e of effMap.values()) for (const who of [e.sw, e.qa]) { const pi = keyToP.get(nameKey(who)); if (pi !== undefined) add(pi, e); }
+    for (const e of effMap.values()) {
+      for (const who of [e.sw, e.qa]) { const pi = keyToP.get(nameKey(who)); if (pi !== undefined) add(pi, e); }
+      const pm = keyToP.get(nameKey(e.pm)); if (pm !== undefined && people[pm].role === 'PM') add(pm, e);
+    }
     for (const [k, h] of personJob) if (h >= CONFIG.PIPELINE_MIN_HOURS) { const [pi, jb] = k.split('|'); add(+pi, effMap.get(jb)); }
     for (const [pi, m] of assigned) assigned.set(pi, [...m.values()]);
   }
@@ -5963,7 +6021,8 @@ function buildModel(itRows, effMap, root) {
   // Data year = the calendar year holding most of the logged hours (robust to a few rows from the next/previous year)
   const yh = new Map(); for (const r of (rows.length ? rows : itRows.map(x => ({ d: x.date, h: x.h })))) { const y = +r.d.slice(0, 4); yh.set(y, (yh.get(y) || 0) + r.h); }
   const year = [...yh.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] || new Date().getFullYear();
-  return { rows, people, mgrs, jobs, tasks, months, year, assigned, scopeMgrs: [...scopeMgrs], root, leadHours, hasEff: !!effMap };
+  const roles = ROLES.filter(x => people.some(p => p.role === x));
+  return { roles, rows, people, mgrs, jobs, tasks, months, year, assigned, scopeMgrs: [...scopeMgrs], root, leadHours, hasEff: !!effMap };
 }
 
 /* ===================== Filtering & aggregation ===================== */
@@ -6008,13 +6067,13 @@ function aggTasks(M, f) {
   for (const r of M.rows) {
     if (r.c === LEAVE || !peoplePass(M, r, f) || !projectPass(M, r, f)) continue;
     const k = r.t;
-    let o = by.get(k); if (!o) { o = { task: M.tasks[k], SW: 0, QA: 0, project: 0, nonproject: 0 }; by.set(k, o); }
+    let o = by.get(k); if (!o) { o = { task: M.tasks[k], ...byRole(), project: 0, nonproject: 0 }; by.set(k, o); }
     o[M.people[r.p].role] += r.h;
     if (r.j >= 0) o.project += r.h; else o.nonproject += r.h;
     total += r.h;
   }
-  const list = [...by.values()].map(o => ({ ...o, total: o.SW + o.QA, isProject: o.project >= o.nonproject })).sort((a, b) => b.total - a.total);
-  return { list, total, sw: list.reduce((a, o) => a + o.SW, 0), qa: list.reduce((a, o) => a + o.QA, 0) };
+  const list = [...by.values()].map(o => ({ ...o, total: ROLES.reduce((a, x) => a + o[x], 0), isProject: o.project >= o.nonproject })).sort((a, b) => b.total - a.total);
+  return { list, total, role: Object.fromEntries(ROLES.map(x => [x, list.reduce((a, o) => a + o[x], 0)])) };
 }
 
 function aggProjects(M, f) {
@@ -6022,7 +6081,7 @@ function aggProjects(M, f) {
   for (const r of M.rows) {
     if (r.j < 0 || !peoplePass(M, r, f) || !projectPass(M, r, f)) continue;
     let o = by.get(r.j);
-    if (!o) { o = { j: r.j, h: 0, SW: 0, QA: 0, people: new Set(), tasks: new Map() }; by.set(r.j, o); }
+    if (!o) { o = { j: r.j, h: 0, ...byRole(), people: new Set(), tasks: new Map() }; by.set(r.j, o); }
     o.h += r.h; o[M.people[r.p].role] += r.h; o.people.add(r.p);
     o.tasks.set(r.t, (o.tasks.get(r.t) || 0) + r.h);
   }
@@ -6042,7 +6101,7 @@ function aggComplexity(M, f, opts) {
     if (!e || e.type !== f.ptype) continue;
     if (opts.startedInYear && e.startYear !== M.year) continue;
     if (!peoplePass(M, r, ff) || !projectPass(M, r, ff)) continue;
-    let o = per.get(r.j); if (!o) { o = { e, h: 0, SW: 0, QA: 0, tasks: new Map() }; per.set(r.j, o); }
+    let o = per.get(r.j); if (!o) { o = { e, h: 0, ...byRole(), tasks: new Map() }; per.set(r.j, o); }
     o.h += r.h; o[M.people[r.p].role] += r.h; o.tasks.set(r.t, (o.tasks.get(r.t) || 0) + r.h);
     taskTot.set(r.t, (taskTot.get(r.t) || 0) + r.h);
   }
@@ -6050,8 +6109,8 @@ function aggComplexity(M, f, opts) {
   const levels = new Map();
   for (const o of per.values()) {
     const k = o.e.cx;
-    let L = levels.get(k); if (!L) { L = { cx: k, lvl: o.e.cxLevel || 99, jobs: [], h: 0, SW: 0, QA: 0, changes: [], tasks: new Map() }; levels.set(k, L); }
-    L.jobs.push(o.h); L.h += o.h; L.SW += o.SW; L.QA += o.QA;
+    let L = levels.get(k); if (!L) { L = { cx: k, lvl: o.e.cxLevel || 99, jobs: [], h: 0, ...byRole(), changes: [], tasks: new Map() }; levels.set(k, L); }
+    L.jobs.push(o.h); L.h += o.h; for (const x of ROLES) L[x] += o[x];
     if (o.e.changes != null && o.e.changes !== '' && isFinite(+o.e.changes)) L.changes.push(+o.e.changes);
     for (const [t, h] of o.tasks) L.tasks.set(t, (L.tasks.get(t) || 0) + h);
   }
@@ -6059,7 +6118,7 @@ function aggComplexity(M, f, opts) {
     const n = L.jobs.length;
     const mix = topTasks.map(t => (L.tasks.get(t) || 0) / L.h);
     const other = 1 - mix.reduce((a, b) => a + b, 0);
-    return { cx: L.cx, n, h: L.h, avg: L.h / n, med: median(L.jobs), sw: L.SW / n, qa: L.QA / n, chg: L.changes.length ? L.changes.reduce((a, b) => a + b, 0) / L.changes.length : null, mix, other };
+    return { cx: L.cx, n, h: L.h, avg: L.h / n, med: median(L.jobs), role: Object.fromEntries(ROLES.map(x => [x, L[x] / n])), chg: L.changes.length ? L.changes.reduce((a, b) => a + b, 0) / L.changes.length : null, mix, other };
   });
   return { list, topTasks: topTasks.map(t => M.tasks[t]) };
 }
@@ -6124,6 +6183,7 @@ function aggChanges(M, f, byKey) {
   const per = new Map(); let uncovered = 0;
   for (const r of M.rows) {
     if (r.j < 0 || M.tasks[r.t] === undefined) continue;
+    const ro = M.people[r.p].role; if (ro !== 'SW' && ro !== 'QA') continue;   // PMs have no such task in iTime
     const isCC = M.tasks[r.t] === CC_TASK;
     if (!peoplePass(M, r, ff)) continue;
     const J = M.jobs[r.j];
@@ -6166,7 +6226,7 @@ function buildInsights(M, f, thr) {
   const projH = CATS.reduce((a, c, i) => a + (c.project ? C.tot[i] : 0), 0);
 
   // role-level splits
-  const role = { SW: { n: 0, a: 0, t: 0, proj: 0, tasks: new Map() }, QA: { n: 0, a: 0, t: 0, proj: 0, tasks: new Map() } };
+  const role = Object.fromEntries(ROLES.map(x => [x, { n: 0, a: 0, t: 0, proj: 0, tasks: new Map() }]));
   const sen = {}, byMgr = {};
   for (const r of M.rows) {
     if (r.c === LEAVE || !peoplePass(M, r, pf)) continue;
@@ -6184,7 +6244,7 @@ function buildInsights(M, f, thr) {
   const amH = C.tot[CAT_IDX.admin];
   out.push({ area: 'Time & admin', key: 'admin', title: 'Admin is the gap to full utilisation',
     text: `Admin & management takes **${P(amH / C.net)}** of net working hours — **${H(amH)} h**, about **${fte(amH).toFixed(1)} FTE** over the period.`,
-    detail: `Project work is ${P(projH / C.net)} and training ${P(C.tot[CAT_IDX.training] / C.net)}` + (pf.role ? '. ' : ` (SW ${P(role.SW.t / (role.SW.n || 1))}, QA ${P(role.QA.t / (role.QA.n || 1))}). `) + (rank ? `As a single task it ranks #${rank} of all logged work${ahead.length ? ', behind ' + ahead.join(' and ') : ''}.` : ''),
+    detail: `Project work is ${P(projH / C.net)} and training ${P(C.tot[CAT_IDX.training] / C.net)}` + (pf.role ? '. ' : (M.roles.length < 2 ? '. ' : ` (${M.roles.map(x => x + ' ' + P(role[x].t / (role[x].n || 1))).join(', ')}). `)) + (rank ? `As a single task it ranks #${rank} of all logged work${ahead.length ? ', behind ' + ahead.join(' and ') : ''}.` : ''),
     links: [{ label: 'Time split', act: { scroll: 'sec-comp' } }] });
 
   // 2 · trend
@@ -6217,11 +6277,11 @@ function buildInsights(M, f, thr) {
       detail: sv.length >= 2 ? (smax - smin <= 0.05 ? `Admin share is similar across seniority (${sv.map(([s, v]) => s + ' ' + P0(v)).join(', ')}), so this is person- or account-specific, not a level effect.` : `Admin share differs by seniority: ${sv.map(([s, v]) => s + ' ' + P0(v)).join(', ')}.`) + (al != null ? ` Account Leads: ${P0(al)} (coordination logged as admin).` : '') : '',
       links: [{ label: 'People by admin-heavy weeks', act: { sortPeople: 'fw', scroll: 'sec-people' } }, { label: 'Person × week grid', act: { scroll: 'sec-weeks' } }] });
 
-    // 4 · phase hypothesis
-    const O = J.filter(w => !w.flag);
-    if (F.length >= 15 && O.length >= 15) {
+    // 4 · phase hypothesis (SW and QA only: for a PM the field phase is work, not waiting)
+    const sd = L => L.filter(w => /^(SW|QA)$/.test(M.people[w.p].role)), O = sd(J.filter(w => !w.flag)), H4 = sd(J.filter(w => w.flag));
+    if (H4.length >= 15 && O.length >= 15) {
       const sh = (L, i) => L.filter(w => w.phase === i).length / L.length;
-      const cfF = sh(F, 1) + sh(F, 2), cfO = sh(O, 1) + sh(O, 2), suF = sh(F, 0), suO = sh(O, 0);
+      const cfF = sh(H4, 1) + sh(H4, 2), cfO = sh(O, 1) + sh(O, 2), suF = sh(H4, 0), suO = sh(O, 0);
       const diff = cfF - cfO;
       out.push({ area: 'Time & admin', key: 'phase', title: diff >= 0.1 ? 'Admin weeks line up with waiting for changes' : 'Admin weeks are not explained by waiting for changes',
         text: `In admin-heavy weeks **${P0(cfF)}** of people had only projects in changes/field phase, vs **${P0(cfO)}** in other weeks; **${P0(suF)}** still had a project in set-up (vs ${P0(suO)}).`,
@@ -6242,10 +6302,11 @@ function buildInsights(M, f, thr) {
 
   // 6 · role task mix (project time)
   const top2 = R => [...R.tasks.entries()].sort((a, b) => b[1] - a[1]).slice(0, 2).map(([t, h]) => `${t} ${P0(h / (R.proj || 1))}`);
-  if (role.SW.proj && role.QA.proj) {
+  const rs = M.roles.filter(x => role[x].proj);
+  if (rs.length > 1 || rs[0] === 'PM') {
     const all = T.list.filter(o => o.isProject), tp = all.slice(0, 3).reduce((a, o) => a + o.total, 0) / (all.reduce((a, o) => a + o.total, 0) || 1);
-    out.push({ area: 'Tasks & projects', key: 'roles', title: 'Three tasks carry most project time',
-      text: `QA project time: **${top2(role.QA).join('**, **')}**. SW project time: **${top2(role.SW).join('**, **')}**.`,
+    out.push({ area: 'Tasks & projects', key: 'roles', title: tp >= 0.5 ? 'Three tasks carry most project time' : 'Project time is spread over many tasks',
+      text: ['QA', 'SW', 'PM', 'Other'].filter(x => rs.includes(x)).map(x => `${x} project time: **${top2(role[x]).join('**, **')}**.`).join(' '),
       detail: `The top 3 project tasks (${all.slice(0, 3).map(o => o.task).join(', ')}) are ${P0(tp)} of all project hours.`,
       links: [{ label: 'Tasks by role', act: { scroll: 'sec-tasks' } }] });
   }
@@ -6405,11 +6466,11 @@ function buildFilters() {
   const cxs = uniq(effs.map(e => e.cx));
   const html = [
     fl('Year', 'year', S.years.map(y => [y, y]), S.year, null),
-    fl('Organisation of', 'root', allMgrs.map(m => [m, m]), S.root, null),
+    fl('Organisation of', 'root', [[ALL, 'All SW, QA and PM'], ...allMgrs.map(m => [m, m])], S.root, null),
     `<div class="sep"></div>`,
     fl('Manager', 'mgr', M.mgrs.slice().sort(), f.mgr, 'All managers'),
     fl('Person', 'person', people, f.person, 'All people'),
-    fl('Role', 'role', ['SW', 'QA'], f.role, 'SW + QA'),
+    fl('Role', 'role', M.roles.length > 1 ? M.roles : [], f.role, M.roles.join(' + ') || 'All roles'),
     fl('From', 'from', M.months.map(m => [m, monLabel(m)]), f.from, 'First month'),
     fl('To', 'to', M.months.map(m => [m, monLabel(m)]), f.to, 'Last month'),
     `<div class="sep"></div>`,
@@ -6450,7 +6511,7 @@ function renderKpis(C) {
   const proj = CATS.reduce((a, c, i) => a + (c.project ? C.tot[i] : 0), 0);
   const pm = new Set(); for (const r of S.M.rows) if (r.c !== LEAVE && peoplePass(S.M, r, S.f)) pm.add(r.p + '|' + r.mo);
   const k = [
-    ['People', C.persons, 'SW + QA, leads excluded'],
+    ['People', C.persons, rolesFor(S.M, S.f).join(' + ') + ', leads excluded'],
     ['Net working hours', fH(C.net), pm.size ? fH(C.net / pm.size) + ' h per person-month worked' : ''],
     ['Project work', S.noAdmin ? fH(proj) + ' h' : fP(proj / C.net), S.noAdmin ? 'the only hours in this file' : fH(proj) + ' h on jobs'],
     ...(S.noAdmin ? [] : [['Admin & management', fP(C.tot[CAT_IDX.admin] / C.net), fH(C.tot[CAT_IDX.admin]) + ' h'],
@@ -6480,16 +6541,18 @@ function renderComp(C) {
 
 function renderTasks() {
   const T = aggTasks(S.M, S.f);
-  const mx = Math.max(1, ...T.list.map(o => Math.max(o.SW, o.QA)));
-  $('tasks').innerHTML = `<div class="tscroll"><table><thead><tr><th>Task</th><th class="num" style="width:22%">SW hours</th><th class="num">% of SW</th><th class="num" style="width:22%">QA hours</th><th class="num">% of QA</th><th class="num">Total h</th><th class="num">% of total</th></tr></thead><tbody>` +
+  const R = rolesFor(S.M, S.f), multi = R.length > 1, wd = multi ? Math.round(44 / R.length) : 50;
+  const mx = Math.max(1, ...T.list.map(o => Math.max(...R.map(x => o[x]))));
+  $('tasks').innerHTML = `<div class="tscroll"><table><thead><tr><th>Task</th>${R.map(x => `<th class="num" style="width:${wd}%">${x} hours</th><th class="num">% of ${x}</th>`).join('')}${multi ? '<th class="num">Total h</th><th class="num">% of total</th>' : ''}</tr></thead><tbody>` +
     T.list.map(o => `<tr class="click${S.f.task === o.task ? ' sel' : ''}" data-task="${esc(o.task)}"><td>${esc(o.task)}${o.isProject ? '' : ' <span class="tag">non-project</span>'}</td>` +
-      `<td><div class="barcell">${bar(o.SW, mx)}<span>${fH(o.SW)}</span></div></td><td class="num">${fP(o.SW / T.sw)}</td>` +
-      `<td><div class="barcell">${bar(o.QA, mx)}<span>${fH(o.QA)}</span></div></td><td class="num">${fP(o.QA / T.qa)}</td>` +
-      `<td class="num">${fH(o.total)}</td><td class="num">${fP(o.total / T.total)}</td></tr>`).join('') +
-    `<tr><td><b>Total</b></td><td class="num"><b>${fH(T.sw)}</b></td><td></td><td class="num"><b>${fH(T.qa)}</b></td><td></td><td class="num"><b>${fH(T.total)}</b></td><td></td></tr></tbody></table></div>`;
+      R.map(x => `<td><div class="barcell">${bar(o[x], mx)}<span>${fH(o[x])}</span></div></td><td class="num">${fP(o[x] / T.role[x])}</td>`).join('') +
+      (multi ? `<td class="num">${fH(o.total)}</td><td class="num">${fP(o.total / T.total)}</td>` : '') + `</tr>`).join('') +
+    `<tr><td><b>Total</b></td>${R.map(x => `<td class="num"><b>${fH(T.role[x])}</b></td><td></td>`).join('')}${multi ? `<td class="num"><b>${fH(T.total)}</b></td><td></td>` : ''}</tr></tbody></table></div>`;
   $('tasks').querySelectorAll('tr[data-task]').forEach(tr => tr.onclick = () => setFilter('task', tr.dataset.task));
 }
 
+// One role only: the total already says it, so no extra columns
+const roleCols = fn => { const R = rolesFor(S.M, S.f); return R.length > 1 ? R.map(fn).join('') : ''; };
 function renderCx() {
   const M = S.M, f = S.f;
   if (!M.hasEff) { $('cx').innerHTML = '<p class="muted">Load the Efficiency file to compare by complexity.</p>'; return; }
@@ -6508,9 +6571,9 @@ function renderCx() {
   const mxAvg = Math.max(...X.list.map(l => l.avg));
   const mxMix = Math.max(...X.list.flatMap(l => l.mix), 0.01);
   $('cx').innerHTML = `<div class="row"><b>${esc(f.ptype)}</b><button class="btn" id="ta-cxClear">Change type</button>${startedYearBox()}</div>` +
-    `<div class="tscroll" style="max-height:none"><table><thead><tr><th>Complexity</th><th class="num">JobBooks</th><th class="num" style="width:18%">Avg h / JobBook</th><th class="num">Median</th><th class="num">Avg SW h</th><th class="num">Avg QA h</th><th class="num">Avg client changes</th>` +
+    `<div class="tscroll" style="max-height:none"><table><thead><tr><th>Complexity</th><th class="num">JobBooks</th><th class="num" style="width:18%">Avg h / JobBook</th><th class="num">Median</th>${roleCols(x => `<th class="num">Avg ${x} h</th>`)}<th class="num">Avg client changes</th>` +
     X.topTasks.map(t => `<th class="num" title="${esc(t)}" style="max-width:90px;white-space:normal">${esc(t)}</th>`).join('') + `<th class="num">Other tasks</th></tr></thead><tbody>` +
-    X.list.map(l => `<tr class="click${f.cx === l.cx ? ' sel' : ''}" data-cx="${esc(l.cx)}"><td>${esc(l.cx)}</td><td class="num">${l.n}</td><td><div class="barcell">${bar(l.avg, mxAvg)}<span>${fH1(l.avg)}</span></div></td><td class="num">${fH1(l.med)}</td><td class="num">${fH1(l.sw)}</td><td class="num">${fH1(l.qa)}</td><td class="num">${l.chg == null ? '—' : l.chg.toFixed(1)}</td>` +
+    X.list.map(l => `<tr class="click${f.cx === l.cx ? ' sel' : ''}" data-cx="${esc(l.cx)}"><td>${esc(l.cx)}</td><td class="num">${l.n}</td><td><div class="barcell">${bar(l.avg, mxAvg)}<span>${fH1(l.avg)}</span></div></td><td class="num">${fH1(l.med)}</td>${roleCols(x => `<td class="num">${fH1(l.role[x])}</td>`)}<td class="num">${l.chg == null ? '—' : l.chg.toFixed(1)}</td>` +
       l.mix.map(x => `<td class="hcell" style="background:${seqColor(x, mxMix)};color:${seqInk(x, mxMix)}">${fP0(x)}</td>`).join('') + `<td class="hcell">${fP0(l.other)}</td></tr>`).join('') +
     `</tbody></table></div><p class="muted" style="margin:8px 0 0">Task columns = share of that level's hours (top 6 tasks for this selection). Darker = larger share.</p>`;
   $('cxClear').onclick = () => setFilter('ptype', f.ptype);
@@ -6523,6 +6586,7 @@ function bindStarted() { const b = $('st26'); if (b) b.onchange = () => { S.star
 function renderChanges() {
   const M = S.M, f = S.f;
   if (!M.hasEff) { $('changes').innerHTML = '<p class="muted">Load the Efficiency file to see client changes.</p>'; return; }
+  if (!rolesFor(M, f).some(x => x === 'SW' || x === 'QA')) { $('changes').innerHTML = '<p class="muted">Client-change hours are logged by SW and QA only. PMs have no such task in iTime, so there is nothing to show for this selection.</p>'; return; }
   const A = aggChanges(M, f, S.ccBy), byType = S.ccBy === 'type';
   const G = A.groups, mxPer = Math.max(0.01, ...G.map(g => g.ccPer)), mxIdx = Math.max(2, ...G.map(g => g.idx || 0));
   const byOpts = Object.entries(CC_BY).map(([k, [l]]) => `<option value="${k}"${k === S.ccBy ? ' selected' : ''}>${esc(l)}</option>`).join('');
@@ -6561,19 +6625,19 @@ function renderProj() {
   let list = aggProjects(M, S.f);
   const q = S.projQ.toLowerCase();
   if (q) list = list.filter(o => (M.jobs[o.j].no + ' ' + M.jobs[o.j].name).toLowerCase().includes(q));
-  const key = { no: o => M.jobs[o.j].no, name: o => M.jobs[o.j].name.toLowerCase(), group: o => M.jobs[o.j].group, cx: o => M.jobs[o.j].eff ? M.jobs[o.j].eff.cx : '~', type: o => M.jobs[o.j].eff ? M.jobs[o.j].eff.type : '~', client: o => M.jobs[o.j].eff ? M.jobs[o.j].eff.client : '~', h: o => o.h, SW: o => o.SW, QA: o => o.QA, np: o => o.nPeople, top: o => o.topTask };
+  const key = { no: o => M.jobs[o.j].no, name: o => M.jobs[o.j].name.toLowerCase(), group: o => M.jobs[o.j].group, cx: o => M.jobs[o.j].eff ? M.jobs[o.j].eff.cx : '~', type: o => M.jobs[o.j].eff ? M.jobs[o.j].eff.type : '~', client: o => M.jobs[o.j].eff ? M.jobs[o.j].eff.client : '~', h: o => o.h, SW: o => o.SW, QA: o => o.QA, PM: o => o.PM, Other: o => o.Other, np: o => o.nPeople, top: o => o.topTask };
   const s = S.projSort, kf = key[s.k];
   list.sort((a, b) => { const x = kf(a), y = kf(b); return (x < y ? -1 : x > y ? 1 : 0) * s.d; });
   const total = list.reduce((a, o) => a + o.h, 0), mx = Math.max(1, ...list.map(o => o.h));
   const LIM = 300, shown = list.slice(0, LIM);
   const th = (k, l, num) => `<th class="sort${num ? ' num' : ''}" data-s="${k}">${esc(l)}${s.k === k ? (s.d > 0 ? ' ▲' : ' ▼') : ''}</th>`;
   $('proj').innerHTML = `<div class="row"><input type="search" id="ta-projQ" placeholder="Search job number or name…" value="${esc(S.projQ)}"><span class="muted">${list.length.toLocaleString('en-US')} jobs · ${fH(total)} h${list.length > LIM ? ' · showing top ' + LIM : ''}</span></div>` +
-    `<div class="tscroll"><table class="nw"><thead><tr>${th('no', 'Project #')}${th('name', 'Project')}${th('group', 'Group')}${th('cx', 'Complexity')}${th('type', 'Type')}${th('client', 'Client country')}${th('h', 'Hours', 1)}${th('SW', 'SW h', 1)}${th('QA', 'QA h', 1)}${th('np', 'People', 1)}${th('top', 'Top task')}</tr></thead><tbody>` +
-    shown.map(o => { const J = M.jobs[o.j], e = J.eff; return `<tr class="click${S.projSel === o.j ? ' sel' : ''}" data-j="${o.j}"><td>${esc(J.no)}</td><td class="pname">${esc(J.name)}</td><td><span class="tag">${esc(J.group)}</span></td><td>${esc(e ? e.cx : '—')}</td><td>${esc(e ? e.type : '—')}</td><td>${esc(e ? e.client : '—')}</td><td style="min-width:150px"><div class="barcell">${bar(o.h, mx)}<span>${fH1(o.h)}</span></div></td><td class="num">${fH1(o.SW)}</td><td class="num">${fH1(o.QA)}</td><td class="num">${o.nPeople}</td><td>${esc(o.topTask)} <span class="muted">${fP0(o.topShare)}</span></td></tr>`; }).join('') +
+    `<div class="tscroll"><table class="nw"><thead><tr>${th('no', 'Project #')}${th('name', 'Project')}${th('group', 'Group')}${th('cx', 'Complexity')}${th('type', 'Type')}${th('client', 'Client country')}${th('h', 'Hours', 1)}${roleCols(x => th(x, x + ' h', 1))}${th('np', 'People', 1)}${th('top', 'Top task')}</tr></thead><tbody>` +
+    shown.map(o => { const J = M.jobs[o.j], e = J.eff; return `<tr class="click${S.projSel === o.j ? ' sel' : ''}" data-j="${o.j}"><td>${esc(J.no)}</td><td class="pname">${esc(J.name)}</td><td><span class="tag">${esc(J.group)}</span></td><td class="wr">${esc(e ? e.cx : '—')}</td><td class="wr">${esc(e ? e.type : '—')}</td><td class="wr">${esc(e ? e.client : '—')}</td><td style="min-width:115px"><div class="barcell">${bar(o.h, mx)}<span>${fH1(o.h)}</span></div></td>${roleCols(x => `<td class="num">${fH1(o[x])}</td>`)}<td class="num">${o.nPeople}</td><td class="wr">${esc(o.topTask)} <span class="muted">${fP0(o.topShare)}</span></td></tr>`; }).join('') +
     `</tbody></table></div><div id="ta-projDetail"></div>`;
   const inp = $('projQ');
   inp.oninput = () => { S.projQ = inp.value; const pos = inp.selectionStart; renderProj(); const n = $('projQ'); n.focus(); n.setSelectionRange(pos, pos); };
-  $('proj').querySelectorAll('th[data-s]').forEach(t => t.onclick = () => { const k = t.dataset.s; S.projSort = { k, d: S.projSort.k === k ? -S.projSort.d : (['h', 'SW', 'QA', 'np'].includes(k) ? -1 : 1) }; renderProj(); });
+  $('proj').querySelectorAll('th[data-s]').forEach(t => t.onclick = () => { const k = t.dataset.s; S.projSort = { k, d: S.projSort.k === k ? -S.projSort.d : (['h', ...ROLES, 'np'].includes(k) ? -1 : 1) }; renderProj(); });
   $('proj').querySelectorAll('tr[data-j]').forEach(tr => tr.onclick = () => { S.projSel = S.projSel === +tr.dataset.j ? null : +tr.dataset.j; renderProj(); if (S.projSel != null) $('projDetail').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); });
   if (S.projSel != null) renderProjDetail(S.projSel);
 }
@@ -6586,14 +6650,21 @@ function renderProjDetail(j) {
     pp.add(r.p); tt.set(r.t, (tt.get(r.t) || 0) + r.h);
     const k = r.p + '|' + r.t; cell.set(k, (cell.get(k) || 0) + r.h);
   }
-  const tasks = [...tt.entries()].sort((a, b) => b[1] - a[1]).map(x => x[0]);
-  const ppl = [...pp].sort((a, b) => M.people[a].name.localeCompare(M.people[b].name));
+  // Biggest tasks get a column; when there are many, the ones under 2% of the hours share one column
+  const all = [...tt.entries()].sort((a, b) => b[1] - a[1]), sum = all.reduce((a, x) => a + x[1], 0);
+  let big = all.length > 8 ? all.filter(x => x[1] >= sum * 0.02) : all;
+  if (all.length - big.length < 2) big = all;
+  const tasks = big.map(x => x[0]), rest = all.slice(big.length);
+  const ptot = new Map(); for (const p of pp) ptot.set(p, all.reduce((a, [t]) => a + (cell.get(p + '|' + t) || 0), 0));
+  const ppl = [...pp].sort((a, b) => ROLES.indexOf(M.people[a].role) - ROLES.indexOf(M.people[b].role) || ptot.get(b) - ptot.get(a));
   const mx = Math.max(1, ...cell.values());
-  const meta = e ? [`${e.cx}`, e.type, e.client, e.sl, e.template !== '—' ? e.template : '', `SW lead ${e.sw || '—'} (${e.swTeam || '—'})`, `QA lead ${e.qa || '—'}`, `assigned ${e.assign || '—'}`, `1st link ${e.firstLink || '—'}`, `launch ${e.launch || '—'}`, `close ${e.closeEnd ? e.closeEnd.slice(0, 7) : '—'}`, `client changes ${e.changes ?? '—'}`, `EFLD ${e.efld ?? '—'}`, `LOI ${e.loi ?? '—'}`].filter(Boolean).join(' · ') : 'Not in the Efficiency file — no complexity, type or timings.';
+  const meta = e ? [`${e.cx}`, e.type, e.client, e.sl, e.template !== '—' ? e.template : '', `SW lead ${e.sw || '—'} (${e.swTeam || '—'})`, `QA lead ${e.qa || '—'}`, `PM ${e.pm} (${e.pmTeam})`, `assigned ${e.assign || '—'}`, `1st link ${e.firstLink || '—'}`, `launch ${e.launch || '—'}`, `close ${e.closeEnd ? e.closeEnd.slice(0, 7) : '—'}`, `client changes ${e.changes ?? '—'}`, `EFLD ${e.efld ?? '—'}`, `LOI ${e.loi ?? '—'}`].filter(Boolean).join(' · ') : 'Not in the Efficiency file — no complexity, type or timings.';
   $('projDetail').innerHTML = `<div class="detail"><button class="btn close" id="ta-pdClose">Close</button><h4>${esc(J.no)} · ${esc(J.name)}</h4><div class="meta">${esc(J.group)} · ${esc(meta)}</div>` +
-    `<div class="tscroll" style="max-height:360px"><table class="mini"><thead><tr><th>Person</th><th>Role</th>${tasks.map(t => `<th class="num">${esc(M.tasks[t])}</th>`).join('')}<th class="num">Total</th></tr></thead><tbody>` +
-    ppl.map(p => { let tot = 0; const tds = tasks.map(t => { const v = cell.get(p + '|' + t) || 0; tot += v; return v ? `<td class="hcell" style="background:${seqColor(v, mx)};color:${seqInk(v, mx)}">${fH1(v)}</td>` : '<td></td>'; }).join(''); return `<tr><td>${esc(M.people[p].name)}</td><td>${M.people[p].role}</td>${tds}<td class="num"><b>${fH1(tot)}</b></td></tr>`; }).join('') +
-    `<tr><td><b>Total</b></td><td></td>${tasks.map(t => `<td class="num"><b>${fH1(tt.get(t))}</b></td>`).join('')}<td class="num"><b>${fH1([...tt.values()].reduce((a, b) => a + b, 0))}</b></td></tr></tbody></table></div></div>`;
+    `<div class="tscroll" style="max-height:560px"><table class="mini pd"><thead><tr><th>Person</th><th>Role</th><th class="num">Total</th>${tasks.map(t => `<th class="num">${esc(M.tasks[t]).replace(/\//g, '/<wbr>')}</th>`).join('')}${rest.length ? `<th class="num" data-tip="${esc('Tasks under 2% of the hours:\n' + rest.map(([t, h]) => M.tasks[t] + ' ' + fH1(h) + ' h').join('\n'))}"><u>${rest.length} small tasks</u></th>` : ''}</tr></thead><tbody>` +
+    ppl.map(p => { const val = t => cell.get(p + '|' + t) || 0, mine = rest.filter(([t]) => val(t));
+      return `<tr><td>${esc(M.people[p].name)}</td><td>${M.people[p].role}</td><td class="num"><b>${fH1(ptot.get(p))}</b></td>${tasks.map(t => { const v = val(t); return v ? `<td class="hcell" style="background:${seqColor(v, mx)};color:${seqInk(v, mx)}">${fH1(v)}</td>` : '<td></td>'; }).join('')}` +
+        (rest.length ? mine.length ? `<td class="num" data-tip="${esc(mine.map(([t]) => M.tasks[t] + ' ' + fH1(val(t)) + ' h').join('\n'))}">${fH1(mine.reduce((a, [t]) => a + val(t), 0))}</td>` : '<td></td>' : '') + `</tr>`; }).join('') +
+    `<tr><td><b>Total</b></td><td></td><td class="num"><b>${fH1(sum)}</b></td>${tasks.map(t => `<td class="num"><b>${fH1(tt.get(t))}</b></td>`).join('')}${rest.length ? `<td class="num"><b>${fH1(rest.reduce((a, x) => a + x[1], 0))}</b></td>` : ''}</tr></tbody></table></div></div>`;
   $('pdClose').onclick = () => { S.projSel = null; renderProj(); };
 }
 
@@ -6709,10 +6780,10 @@ function setInsOpen(open) {
 }
 $('insToggle').onclick = $('insHead').onclick = () => setInsOpen(!S.insOpen);
 $('insCopy').onclick = async () => {
-  const f = S.f, scope = [f.mgr && 'Manager: ' + f.mgr, f.person && 'Person: ' + f.person, f.role && 'Role: ' + f.role, (f.from || f.to) && 'Period: ' + (f.from || S.M.months[0]) + ' – ' + (f.to || S.M.months[S.M.months.length - 1])].filter(Boolean).join(' · ') || 'All people in ' + S.root + "'s org";
+  const f = S.f, scope = [f.mgr && 'Manager: ' + f.mgr, f.person && 'Person: ' + f.person, f.role && 'Role: ' + f.role, (f.from || f.to) && 'Period: ' + (f.from || S.M.months[0]) + ' – ' + (f.to || S.M.months[S.M.months.length - 1])].filter(Boolean).join(' · ') || (S.root === ALL ? 'All SW, QA and PM' : 'All people in ' + S.root + "'s org");
   const strip = s => s.replace(/\*\*/g, '');
   const areas = [...new Set(S.ins.map(i => i.area))];
-  const txt = `Online SD · Key insights (${scope})\n\n` + areas.map(a => a.toUpperCase() + '\n' + S.ins.filter(i => i.area === a).map(i => `• ${i.title}: ${strip(i.text)}${i.detail ? ' ' + strip(i.detail) : ''}${i.key === 'outliers' ? ' ' + i.links.map(l => l.label).join('; ') + '.' : ''}`).join('\n')).join('\n\n');
+  const txt = `Time analysis · Key insights (${scope})\n\n` + areas.map(a => a.toUpperCase() + '\n' + S.ins.filter(i => i.area === a).map(i => `• ${i.title}: ${strip(i.text)}${i.detail ? ' ' + strip(i.detail) : ''}${i.key === 'outliers' ? ' ' + i.links.map(l => l.label).join('; ') + '.' : ''}`).join('\n')).join('\n\n');
   try { await navigator.clipboard.writeText(txt); $('insCopy').textContent = 'Copied ✓'; }
   catch (e) { const ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); $('insCopy').textContent = 'Copied ✓'; }
   setTimeout(() => { $('insCopy').textContent = 'Copy as text'; }, 1800);
@@ -6741,7 +6812,7 @@ function setRows(rows) {
   const top = Math.max(...Object.values(h));
   S.years = Object.keys(h).filter(y => h[y] > top * 0.02).sort();
   S.year = S.years[S.years.length - 1];
-  if (!rows.some(r => r.mgr === S.root)) S.root = [...new Set(rows.map(r => r.mgr))].filter(Boolean).sort()[0];
+  if (S.root !== ALL && !rows.some(r => r.mgr === S.root)) S.root = [...new Set(rows.map(r => r.mgr))].filter(Boolean).sort()[0];
 }
 window.TimeDashboard = {
   onDataLoaded(wb) { raw = wb; S.itRows = null; S.M = null; },
