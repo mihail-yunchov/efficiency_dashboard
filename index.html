@@ -1354,6 +1354,18 @@ html[data-mode=dark] .side-load{background:rgba(255,255,255,.14);color:#fff}html
 @media(max-width:1700px){.eff-scope .pe table{font-size:12.5px}.eff-scope .pe th button{font-size:11px;padding:8px 2px;letter-spacing:-.01em}.eff-scope .pe td{padding:6px 2px!important}.eff-scope .pe th:nth-child(2){width:47px}.eff-scope .pe th:nth-child(3){width:50px}.eff-scope .pe th:nth-child(4){width:42px}.eff-scope .pe th:nth-child(5){width:72px}.eff-scope .pe .eb{font-size:11.5px;padding:2px 6px}.eff-scope .pe-h{margin-left:4px;width:14px;height:14px}}
 /* wide monitors: use the whole width (nothing changes below 1960 px) */
 @media(min-width:1960px){.eff-scope .content,.mgt-scope #app-content,.ta-body{max-width:none}}
+.pe-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-bottom:20px;padding:14px 20px;border-radius:20px;background:var(--surface);box-shadow:var(--soft);font-size:13.5px;color:var(--dim)}
+.pe-bar b{color:var(--text);font-weight:600}.pe-bar p{flex-basis:100%;margin:0;font-size:12.5px;color:var(--dim)}
+.pe-seg{display:flex;padding:3px;border-radius:12px;background:var(--surface3)}
+.pe-seg button{height:32px;padding:0 13px;border:0;border-radius:9px;background:none;color:var(--dim);font-size:13px;font-weight:500;cursor:pointer;transition:background .2s,color .2s}
+.pe-seg button[aria-pressed=true]{background:var(--surface);color:var(--text);box-shadow:0 2px 7px rgba(10,20,50,.14)}
+html[data-mode=dark] .pe-seg button[aria-pressed=true]{background:var(--border2)}
+.pe-lim{opacity:.55;transition:opacity .2s}.pe-bar.on .pe-lim{opacity:1}
+.pe-lim input{width:66px;height:32px;margin:0 2px;border:1px solid var(--ctl);border-radius:9px;background:var(--surface2);color:var(--text);font:inherit;text-align:center}
+.pe-man{margin-left:auto;color:var(--accent)}.pe-man[hidden]{display:none}.pe-man button{height:30px;padding:0 11px;border:1px solid var(--ctl);border-radius:9px;background:none;color:var(--text);font-size:13px;cursor:pointer}
+.eff-scope .pe small{color:var(--muted);font-size:.86em}
+.pe-tick{width:16px;height:16px;margin:0 8px 0 0;vertical-align:-3px;accent-color:var(--accent);cursor:pointer}
+.eff-scope #drawer-table tr.pe-off td{opacity:.45}.eff-scope #drawer-table tr.pe-off td:first-child{opacity:1;color:var(--muted)}
 </style>
 </head>
 
@@ -1671,6 +1683,13 @@ html[data-mode=dark] .side-load{background:rgba(255,255,255,.14);color:#fff}html
         <div class="cc"><div class="cc-title">SD — Project Count</div><div class="cc-sub">Top 15 by assigned projects (as SW)</div><div class="cw" style="height:280px"><canvas id="c-swc"></canvas></div></div>
         <div class="cc"><div class="cc-title">QA — Project Count</div><div class="cc-sub">Top 15 by assigned projects (as QA)</div><div class="cw" style="height:280px"><canvas id="c-qac"></canvas></div></div>
         <div class="cc"><div class="cc-title">PM — Project Count</div><div class="cc-sub">Top 15 by assigned projects (as PM)</div><div class="cw" style="height:280px"><canvas id="c-pmc"></canvas></div></div>
+      </div>
+      <div class="pe-bar" id="pe-bar">
+        <b>Outliers</b>
+        <div class="pe-seg" role="group" aria-label="Outliers"><button type="button" data-out="0" aria-pressed="true">Count all projects</button><button type="button" data-out="1" aria-pressed="false">Leave out outliers</button></div>
+        <span class="pe-lim">Project efficiency below <input type="number" id="pe-lo" value="-300" step="10" max="0" aria-label="Lower limit in percent">% or above <input type="number" id="pe-hi" value="85" step="5" min="0" max="100" aria-label="Upper limit in percent">%</span>
+        <span class="pe-man" id="pe-man" hidden><span></span> <button type="button">Clear</button></span>
+        <p>Judged on the whole project (all SD hours against the whole SD budget; PM hours against the PM budget for PM), with the same limits for everyone. Open a person to tick single projects in or out. Only the Personal Efficiency tables change.</p>
       </div>
       <div class="cg3">
         <div class="cc"><div class="cc-title">Personal Efficiency — SW</div><div class="cc-sub">Own hours against <span class="pe-b"></span></div><div class="pe" id="pe-sw"></div></div>
@@ -3851,28 +3870,50 @@ function renderSL(ps){
 // so a row always equals the window that opens from it.
 const PE_SORT={sw:[4,-1],qa:[4,-1],pm:[4,-1]};let _pePs=[];
 const peEsc=v=>String(v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+// Which projects count. A tick by hand wins over the limits; both live only until the page is reloaded.
+const PE_OUT={on:false,lo:-300,hi:85},PE_MAN=new Map();let _drawerPe=null;
+const peKey=(r,n)=>r+'|'+n;
+const peOut=(p,r)=>{const v=r==='pm'?p.pm_eff:p.sd_eff;return v!=null&&(v<PE_OUT.lo||v>PE_OUT.hi)};
+const peCounts=(p,r,n)=>{const m=PE_MAN.get(peKey(r,n));return m&&m.has(p)?m.get(p):!(PE_OUT.on&&peOut(p,r))};
+function peTick(p,on){
+  const{r,n}=_drawerPe,k=peKey(r,n);if(!PE_MAN.has(k))PE_MAN.set(k,new Map());const m=PE_MAN.get(k);
+  m.delete(p);if(peCounts(p,r,n)!==on)m.set(p,on);if(!m.size)PE_MAN.delete(k);
+  peRefresh();
+}
+function peRefresh(){
+  renderPersonal(_pePs);
+  if(_drawerPe&&$$('drawer').classList.contains('open')){renderDrawerStats(_drawerFiltered);renderDrawerRows(_drawerFiltered)}
+}
+function peBar(){
+  const bar=$$('pe-bar'),c=[...PE_MAN.values()].reduce((a,m)=>a+m.size,0);
+  bar.querySelectorAll('[data-out]').forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.out==='1')===PE_OUT.on)));
+  bar.classList.toggle('on',PE_OUT.on);$$('pe-man').hidden=!c;$$('pe-man').firstElementChild.textContent=`${c} project${c===1?'':'s'} set by hand`;
+  if(bar.dataset.ready)return;bar.dataset.ready='1';
+  bar.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.out)PE_OUT.on=b.dataset.out==='1';else PE_MAN.clear();peRefresh()});
+  for(const[id,k]of[['pe-lo','lo'],['pe-hi','hi']])$$(id).addEventListener('input',e=>{const v=parseFloat(e.target.value);if(!isNaN(v)){PE_OUT[k]=v;peRefresh()}});
+}
 function peRows(ps,r){
   const t=r==='pm'?'pm':'sd',by=new Map();
   for(const p of ps){const n=p[r];if(!n||(r==='qa'&&p.sw===n))continue;if(roleB(p,n,t)>0&&ownH(p,n,t)>0){if(!by.has(n))by.set(n,[]);by.get(n).push(p)}}
-  return[...by].map(([n,list])=>{
-    const o=ownTot(list,n,t);let help=0,helped=0;
+  return[...by].map(([n,full])=>{
+    const list=full.filter(p=>peCounts(p,r,n)),o=ownTot(list,n,t);let help=0,helped=0;
     for(const p of list){let x=0;for(const m in(G.own[p.jb]||{}))if(m!==n)x+=ownH(p,m,r);if(x>=.05){help+=x;helped++}}
-    return{n,list,name:G.disp[n]||n,b:o.b,h:o.h,eff:o.eff,help,helped};
+    return{n,list,full,name:G.disp[n]||n,b:o.b,h:o.h,eff:o.eff,help,helped};
   });
 }
 function renderPersonal(ps){
-  _pePs=ps;const f=x=>Math.round(x).toLocaleString('en-US');
+  _pePs=ps;peBar();const f=x=>Math.round(x).toLocaleString('en-US');
   document.querySelectorAll('.pe-b').forEach((e,i)=>e.textContent=Math.round(getSplitFactor(i?'qa':'sw')*100)+'% of the SD budget');
   for(const r of['sw','qa','pm']){
     const [c,d]=PE_SORT[r],key=[x=>x.name,x=>x.list.length,x=>x.b,x=>x.h,x=>x.eff][c],box=$$('pe-'+r);
-    const L=peRows(ps,r).sort((a,b)=>{const x=key(a),y=key(b);return(c?x-y:x.localeCompare(y))*d||a.name.localeCompare(b.name)});
+    const L=peRows(ps,r).sort((a,b)=>{const x=key(a),y=key(b);if(x==null||y==null)return(x==null)-(y==null)||a.name.localeCompare(b.name);return(c?x-y:x.localeCompare(y))*d||a.name.localeCompare(b.name)});
     const top=box.firstElementChild?box.firstElementChild.scrollTop:0;
-    box.innerHTML=L.length?`<div class="pe-w"><table><thead><tr>${['Person','Projects','Budget h','Own h','Efficiency'].map((h,i)=>`<th${i?' class="num"':''} aria-sort="${i===c?(d>0?'ascending':'descending'):'none'}"><button type="button" data-c="${i}">${h}${i===c?(d>0?' ▲':' ▼'):''}</button></th>`).join('')}</tr></thead><tbody>${L.map((x,i)=>`<tr data-i="${i}"><td><button type="button">${peEsc(x.name)}</button>${x.help>=x.h*.1?`<span class="pe-h" title="Colleagues in the same role also logged ${f(x.help)} h on ${x.helped} of these ${x.list.length} projects. Their hours are not counted here, so the result can look better than it is.">+</span>`:''}</td><td class="num">${x.list.length}</td><td class="num">${f(x.b)}</td><td class="num">${f(x.h)}</td><td class="num"><span class="eb ${ecls(x.eff)}">${fmt(x.eff)}</span></td></tr>`).join('')}</tbody></table></div>${L.some(x=>x.help>=x.h*.1)?'<div class="pe-n"><span class="pe-h">+</span> colleagues in the same role also logged at least 10% on these projects</div>':''}`:'<div class="pe-n">Nobody in this role has both a budget and logged hours for this selection.</div>';
+    box.innerHTML=L.length?`<div class="pe-w"><table><thead><tr>${['Person','Projects','Budget h','Own h','Efficiency'].map((h,i)=>`<th${i?' class="num"':''} aria-sort="${i===c?(d>0?'ascending':'descending'):'none'}"><button type="button" data-c="${i}">${h}${i===c?(d>0?' ▲':' ▼'):''}</button></th>`).join('')}</tr></thead><tbody>${L.map((x,i)=>`<tr data-i="${i}"><td><button type="button">${peEsc(x.name)}</button>${x.h>0&&x.help>=x.h*.1?`<span class="pe-h" title="Colleagues in the same role also logged ${f(x.help)} h on ${x.helped} of these ${x.list.length} projects. Their hours are not counted here, so the result can look better than it is.">+</span>`:''}</td><td class="num"${x.list.length<x.full.length?` title="${x.full.length-x.list.length} left out"`:''}>${x.list.length}${x.list.length<x.full.length?`<small>/${x.full.length}</small>`:''}</td><td class="num">${f(x.b)}</td><td class="num">${f(x.h)}</td><td class="num"><span class="eb ${ecls(x.eff)}">${fmt(x.eff)}</span></td></tr>`).join('')}</tbody></table></div>${L.some(x=>x.h>0&&x.help>=x.h*.1)?'<div class="pe-n"><span class="pe-h">+</span> colleagues in the same role also logged at least 10% on these projects</div>':''}`:'<div class="pe-n">Nobody in this role has both a budget and logged hours for this selection.</div>';
     if(box.firstElementChild)box.firstElementChild.scrollTop=top;
     box.onclick=e=>{
       const h=e.target.closest('th button'),tr=e.target.closest('tbody tr');
       if(h){const q=+h.dataset.c;PE_SORT[r]=q===c?[c,-d]:[q,q?-1:1];renderPersonal(_pePs);$$('pe-'+r).querySelector(`[data-c="${q}"]`).focus();}
-      else if(tr){const x=L[+tr.dataset.i];openDrawer(`${r.toUpperCase()}: ${x.name}`,'Own hours from iTime against the budget of their role · projects with a budget and own hours',x.list,r==='pm'?'pm':'sd',x.n);}
+      else if(tr){const x=L[+tr.dataset.i];openDrawer(`${r.toUpperCase()}: ${x.name}`,'Own hours from iTime against the budget of their role · biggest overruns first · untick a project to leave it out',[...x.full].sort((a,b)=>{const t=r==='pm'?'pm':'sd',q=p=>roleB(p,x.n,t)-ownH(p,x.n,t);return q(a)-q(b)}),r==='pm'?'pm':'sd',x.n,{r,n:x.n});}
     };
   }
 }
@@ -4067,7 +4108,8 @@ function getSplitFactor(personType){
 }
 
 
-function openDrawer(title,subtitle,projects,personType=null,person=null){
+function openDrawer(title,subtitle,projects,personType=null,person=null,pe=null){
+  _drawerPe=pe;
   _drawerPerson=person;$$('drawer-table').classList.toggle('pv',!!person);
   _drawerProjects=[...projects];
   _drawerFiltered=[...projects];
@@ -4140,6 +4182,7 @@ function initDrawerDrag(){
   };
 }
 function renderDrawerStats(ps){
+  const every=ps;if(_drawerPe)ps=ps.filter(p=>peCounts(p,_drawerPe.r,_drawerPe.n));
   const sf=1;
   const effB=p=>p.budget_sd>0?p.budget_sd*sf:0;
   const totISD=ps.reduce((s,p)=>s+p.itime_sd,0);
@@ -4148,10 +4191,10 @@ function renderDrawerStats(ps){
   const totIPM=ps.reduce((s,p)=>s+p.itime_pm,0);
   const totBPM=ps.filter(p=>p.budget_pm>0).reduce((s,p)=>s+p.budget_pm,0);
   const apm=totBPM>0?(totBPM-ps.filter(p=>p.budget_pm>0).reduce((s,p)=>s+p.itime_pm,0))/totBPM*100:null;
-  $$('ds-count').textContent=' '+ps.length;
+  $$('ds-count').textContent=' '+ps.length+(ps.length<every.length?` of ${every.length}`:'');
   $$('ds-own').style.display=_drawerPerson?'':'none';
   document.querySelectorAll('#drawer-stats .d-stat').forEach((e,i)=>{if(i>1)e.style.display=_drawerPerson?'none':''});
-  if(_drawerPerson){const o=ownTot(ps,_drawerPerson,_drawerPersonType);$$('ds-ob').textContent=` ${h1(o.b)} h `;$$('ds-oh').textContent=` ${h1(o.all)} h`+(o.all-o.h>=0.05?` (${h1(o.h)} on projects with a budget) `:' ');$$('ds-oe').textContent=' '+fmt(o.eff);}
+  if(_drawerPerson){const o=ownTot(ps,_drawerPerson,_drawerPersonType);$$('ds-ob').textContent=` ${h1(o.b)} h `;$$('ds-oh').textContent=` ${h1(o.all)} h`+(o.all-o.h>=0.05?` (${h1(o.h)} on projects with a budget) `:' ');$$('ds-oe').textContent=' '+fmt(o.eff)+(ps.length<every.length?` (all projects: ${fmt(ownTot(every,_drawerPerson,_drawerPersonType).eff)})`:'');}
   $$('ds-isd').textContent=' '+fmtN(totISD)+' h';
   const rawBSD=ps.filter(p=>p.budget_sd>0).reduce((s,p)=>s+p.budget_sd,0);
   $$('ds-bsd').textContent=' '+fmtN(Math.round(rawBSD))+' h';
@@ -4162,6 +4205,7 @@ function renderDrawerStats(ps){
 }
 
 function renderDrawerRows(ps){
+  const every=ps;if(_drawerPe)ps=ps.filter(p=>peCounts(p,_drawerPe.r,_drawerPe.n));
   const sf=1,N=_drawerPerson,T=_drawerPersonType,isPersonView=!!N;
   const own=N?ownTot(ps,N,T):null,isP=N&&T==='pm',isS=N&&T==='sd';
 
@@ -4179,7 +4223,7 @@ function renderDrawerRows(ps){
 
   const splitLabel='';
   const totalRow=`<tr class="tot" style="background:var(--surface2);border-top:2px solid var(--border2);position:sticky;bottom:0">
-    <td style="font-weight:700;font-size:13px;color:var(--text);letter-spacing:.3px;background:var(--surface2);border-bottom:1px solid var(--border2)" colspan="${N?5:8}">TOTAL <span style="color:var(--dim);font-size:12px;font-weight:400">(${ps.length} projects)${splitLabel}</span></td>
+    <td style="font-weight:700;font-size:13px;color:var(--text);letter-spacing:.3px;background:var(--surface2);border-bottom:1px solid var(--border2)" colspan="${N?5:8}">TOTAL <span style="color:var(--dim);font-size:12px;font-weight:400">(${ps.length}${ps.length<every.length?' of '+every.length:''} projects)${splitLabel}</span></td>
     <td class="mono" style="font-weight:700;color:var(--text)">${ps.some(p=>p.budget_sd>0)?Math.round(ps.reduce((s,p)=>s+p.budget_sd,0)).toLocaleString():'—'}</td>
     <td class="mono" style="font-weight:700;color:var(--text)">${rISD.toLocaleString()}</td>
 <td class="mono" style="display:${isPersonView?'':'none'};font-weight:700;color:var(--purple)">${own?h1(own.b):''}</td>
@@ -4194,11 +4238,13 @@ function renderDrawerRows(ps){
     <td class="mono" style="color:var(--muted)">—</td>
     <td style="color:var(--muted)">—</td>
   </tr>`;
-  $$('drawer-tbody').innerHTML=ps.map(p=>{
+  $$('drawer-tbody').onchange=e=>{const i=e.target.dataset.tick;if(i===undefined)return;peTick(_drawerFiltered[+i],e.target.checked);const b=$$('drawer-tbody').querySelector(`[data-tick="${i}"]`);if(b)b.focus({preventScroll:true})};
+  $$('drawer-tbody').innerHTML=every.map((p,i)=>{
+    const on=!_drawerPe||peCounts(p,_drawerPe.r,_drawerPe.n);
     const bsd=effBudgetSD(p);
     const sde=effSdEff(p);
-    return`<tr>
-    <td style="max-width:220px;overflow:hidden;text-overflow:ellipsis;font-weight:500" title="${p.name}"><button class="who-btn" aria-expanded="false" aria-label="Show who logged hours" title="Show who logged hours" onclick="toggleWho(this,'${p.jb}')">›</button>${p.name||'—'}</td>
+    return`<tr${on?'':' class="pe-off"'}>
+    <td style="max-width:220px;overflow:hidden;text-overflow:ellipsis;font-weight:500" title="${p.name}">${_drawerPe?`<input type="checkbox" class="pe-tick" aria-label="Count this project" title="Count this project" ${on?'checked':''} data-tick="${i}">`:''}<button class="who-btn" aria-expanded="false" aria-label="Show who logged hours" title="Show who logged hours" onclick="toggleWho(this,'${p.jb}')">›</button>${p.name||'—'}</td>
     <td class="mono" style="color:var(--dim);font-size:12px">${p.jb}${p.shared>1?`<span title="${p.shared} rows share this JobBook. Budget and hours shown are 1/${p.shared} of its total." style="margin-left:6px;padding:1px 6px;border-radius:5px;background:var(--surface3);color:var(--text);cursor:help">1/${p.shared}</span>`:''}</td>
     <td class="mono" style="font-size:12px;color:var(--accent)">${fmtDate(p.dateFirst)}</td>
     <td class="mono" style="font-size:12px;color:var(--link)">${fmtDate(p.dateLast)}</td>
@@ -4258,7 +4304,7 @@ function drawerSort(col,type,thEl){
 
 function exportDrawerCSV(){
   const N=_drawerPerson,T=_drawerPersonType,isPersonCSV=!!N;
-  const hdr=['Project Name','Job Book','First Log Date','Last Log Date','SW','QA','PM','Client Country','iTime SD (h)','Total Budget SD (h)',...(isPersonCSV?['Role Budget (h)','Own Hours (h)','Own Eff %']:[]),'SD Eff %','iTime PM (h)','Budget PM (h)','PM Eff %','Field Countries','Forecast Version','Budget Δ SD (h)','Budget Δ PM (h)','Cancelled'];
+  const hdr=['Project Name','Job Book','First Log Date','Last Log Date','SW','QA','PM','Client Country','iTime SD (h)','Total Budget SD (h)',...(isPersonCSV?['Role Budget (h)','Own Hours (h)','Own Eff %']:[]),'SD Eff %','iTime PM (h)','Budget PM (h)','PM Eff %','Field Countries','Forecast Version','Budget Δ SD (h)','Budget Δ PM (h)','Cancelled',...(_drawerPe?['Counted']:[])];
   const _sf=1;
   const _effB=p=>p.budget_sd>0?p.budget_sd*_sf:0;
   const rows=_drawerFiltered.map(p=>[
@@ -4281,9 +4327,9 @@ function exportDrawerCSV(){
     p.iqVer?'"'+p.iqVer+'"':'',
     p.delta_sd!=null?p.delta_sd.toFixed(1):'',
     p.delta_pm!=null?p.delta_pm.toFixed(1):'',
-    p.cancelled||''
+    p.cancelled||'',...(_drawerPe?[peCounts(p,_drawerPe.r,_drawerPe.n)?'Yes':'No']:[])
   ].join(','));
-  const ps=_drawerFiltered;
+  const ps=_drawerPe?_drawerFiltered.filter(p=>peCounts(p,_drawerPe.r,_drawerPe.n)):_drawerFiltered;
   const totISD=ps.reduce((s,p)=>s+p.itime_sd,0);
   const totBSD=ps.filter(p=>_effB(p)>0).reduce((s,p)=>s+_effB(p),0);
   const totIPM=ps.reduce((s,p)=>s+p.itime_pm,0);
@@ -4300,7 +4346,7 @@ function exportDrawerCSV(){
     Math.round(totIPM),
     totBPM>0?Math.round(totBPM):'',
     aggPM!=null?aggPM.toFixed(1):'',
-    '','','','',''
+    '','','','','',...(_drawerPe?['']:[])
   ].join(',');
   const csv=[hdr.join(','),...rows,totalRow].join('\n');
   const a=document.createElement('a');
