@@ -3294,7 +3294,13 @@ function msToggle(wid,v,item){
   if(wid==='ms-yr')rebuildMonthList('A');
   renderAll();
 }
+// Empties the search box inside one filter menu and shows its whole list again
+function msClearSearch(wid){
+  const i=document.querySelector(`#${wid}-d .ms-srch input`);if(i)i.value='';
+  document.querySelectorAll(`#${wid}-l .ms-item.hidden`).forEach(e=>e.classList.remove('hidden'));
+}
 function msSel(wid,all){
+  if(!all)msClearSearch(wid);
   FSEL[wid].clear();
   const items=document.querySelectorAll(`#${wid}-l .ms-item`);
   if(all){items.forEach(i=>{if(!i.classList.contains('hidden')){FSEL[wid].add(i.dataset.v);i.classList.add('checked')}})}
@@ -3336,13 +3342,15 @@ document.addEventListener('mouseover',function(e){
 });
 function resetAll(){
   const rfEl=document.getElementById('f-revised');if(rfEl)rfEl.value='';
-  for(const fd of FD){FSEL[fd.id]=new Set();document.querySelectorAll(`#${fd.id}-l .ms-item`).forEach(i=>i.classList.remove('checked'));updateTrig(fd.id)}
   const jbEl=document.getElementById('jb-search');if(jbEl)jbEl.value='';
   _jbFilter='';
+  for(const fd of FD){FSEL[fd.id]=new Set();document.querySelectorAll(`#${fd.id}-l .ms-item`).forEach(i=>i.classList.remove('checked'));msClearSearch(fd.id);updateTrig(fd.id)}
+  rebuildMonthList('A');   // all months again, also when a year was chosen
+  msClearSearch('eff-ms-year-b');msClearSearch('ms-yr-b');
   if(_compareMode){toggleCompare();}else{renderAll();}
 }
 let _jbFilter='';
-function filterJB(v){_jbFilter=v.trim().toLowerCase();renderAll();}
+function filterJB(v){_jbFilter=v.trim().toLowerCase();updateTrig(FD[0].id);renderAll();}
 
 // ═══════════════════════════════════════════════════════════════
 // COMPARE MODE
@@ -3365,7 +3373,7 @@ function toggleCompare(){
     ['cmp-label-a','cmp-break-1','cmp-label-b','eff-ms-year-b','ms-yr-b','cmp-break-2'].forEach(hide);
     _periodB.clear();_periodBYears.clear();
     document.querySelectorAll('#eff-ms-year-b-l .ms-item, #ms-yr-b-l .ms-item').forEach(i=>i.classList.remove('checked'));
-    updateTrigMonthB();updateTrigYearB();
+    rebuildMonthList('B');updateTrigYearB();
   }
   renderAll();
 }
@@ -3428,7 +3436,7 @@ function buildPeriodBYear(vals){
 
 // Period B Month handlers
 function msToggleMonthB(v,item){_periodB.has(v)?_periodB.delete(v):_periodB.add(v);item.classList.toggle('checked',_periodB.has(v));updateTrigMonthB();renderAll();}
-function msSelMonthB(all){const items=document.querySelectorAll('#eff-ms-year-b-l .ms-item');if(all){items.forEach(i=>{if(!i.classList.contains('hidden')){_periodB.add(i.dataset.v);i.classList.add('checked')}})}else{_periodB.clear();items.forEach(i=>i.classList.remove('checked'))}updateTrigMonthB();renderAll();}
+function msSelMonthB(all){if(!all)msClearSearch('eff-ms-year-b');const items=document.querySelectorAll('#eff-ms-year-b-l .ms-item');if(all){items.forEach(i=>{if(!i.classList.contains('hidden')){_periodB.add(i.dataset.v);i.classList.add('checked')}})}else{_periodB.clear();items.forEach(i=>i.classList.remove('checked'))}updateTrigMonthB();renderAll();}
 function msSearchMonthB(inp){const q=inp.value.toLowerCase();document.querySelectorAll('#eff-ms-year-b-l .ms-item').forEach(i=>i.classList.toggle('hidden',!i.dataset.v.toLowerCase().includes(q)));}
 function updateTrigMonthB(){
   const t=document.getElementById('eff-ms-year-b-t');if(!t)return;
@@ -3441,7 +3449,7 @@ function updateTrigMonthB(){
 }
 // Period B Year handlers
 function msToggleYearB(v,item){_periodBYears.has(v)?_periodBYears.delete(v):_periodBYears.add(v);item.classList.toggle('checked',_periodBYears.has(v));updateTrigYearB();rebuildMonthList('B');renderAll();}
-function msSelYearB(all){const items=document.querySelectorAll('#ms-yr-b-l .ms-item');if(all){items.forEach(i=>{if(!i.classList.contains('hidden')){_periodBYears.add(i.dataset.v);i.classList.add('checked')}})}else{_periodBYears.clear();items.forEach(i=>i.classList.remove('checked'))}updateTrigYearB();rebuildMonthList('B');renderAll();}
+function msSelYearB(all){if(!all)msClearSearch('ms-yr-b');const items=document.querySelectorAll('#ms-yr-b-l .ms-item');if(all){items.forEach(i=>{if(!i.classList.contains('hidden')){_periodBYears.add(i.dataset.v);i.classList.add('checked')}})}else{_periodBYears.clear();items.forEach(i=>i.classList.remove('checked'))}updateTrigYearB();rebuildMonthList('B');renderAll();}
 function msSearchYearB(inp){const q=inp.value.toLowerCase();document.querySelectorAll('#ms-yr-b-l .ms-item').forEach(i=>i.classList.toggle('hidden',!i.dataset.v.toLowerCase().includes(q)));}
 function updateTrigYearB(){
   const t=document.getElementById('ms-yr-b-t');if(!t)return;
