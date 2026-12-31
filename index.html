@@ -995,7 +995,7 @@ body:not(.start) .start-screen{display:none}
 .mix-row{display:flex;flex-wrap:wrap;gap:0 14px;margin-bottom:10px;font-size:12px}.mix-row span{flex:none}
 
 /* ── Who logged hours ── */
-#drawer-table.pv>thead>tr>th:is(:nth-child(3),:nth-child(4),:nth-child(8)),#drawer-table.pv>tbody>tr:not(.tot):not(.who-row)>td:is(:nth-child(3),:nth-child(4),:nth-child(8)){display:none}
+#drawer-table.pv>thead>tr>th:is(:nth-child(4),:nth-child(5),:nth-child(9)),#drawer-table.pv>tbody>tr:not(.tot):not(.who-row)>td:is(:nth-child(4),:nth-child(5),:nth-child(9)){display:none}
 .eff-scope #drawer-table.pv>thead>tr>th,.eff-scope #drawer-table.pv>tbody>tr:not(.who-row)>td{padding-left:10px;padding-right:10px}
 .who-jb{padding:18px 24px;border-top:1px solid var(--border)}.who-jb:first-child{border-top:0}
 .who-h{display:flex;flex-wrap:wrap;gap:6px 24px;align-items:baseline;justify-content:space-between;margin-bottom:8px}
@@ -1366,6 +1366,11 @@ html[data-mode=dark] .pe-seg button[aria-pressed=true]{background:var(--border2)
 .eff-scope .pe small{color:var(--muted);font-size:.86em}
 .pe-tick{width:16px;height:16px;margin:0 8px 0 0;vertical-align:-3px;accent-color:var(--accent);cursor:pointer}
 .eff-scope #drawer-table tr.pe-off td{opacity:.45}.eff-scope #drawer-table tr.pe-off td:first-child{opacity:1;color:var(--muted)}
+#drawer-months{display:flex;flex-wrap:wrap;align-items:center;gap:6px;flex-shrink:0;max-height:88px;overflow-y:auto;padding:10px 22px;border-bottom:1px solid var(--border2);font-size:13px;color:var(--dim)}
+#drawer-months[hidden]{display:none}#drawer-months span{margin-right:6px}
+#drawer-months button{height:28px;padding:0 11px;border:1px solid var(--ctl);border-radius:10px;background:var(--surface);color:var(--dim);font-size:12.5px;cursor:pointer;transition:background .18s,border-color .18s}
+#drawer-months button b{margin-left:3px;color:var(--text);font-weight:600}
+#drawer-months button:hover{background:var(--hover-bg)}#drawer-months button[aria-pressed=true]{background:var(--accent-bg);border-color:var(--accent);color:var(--text)}
 </style>
 </head>
 
@@ -1732,11 +1737,13 @@ html[data-mode=dark] .pe-seg button[aria-pressed=true]{background:var(--border2)
     <span class="d-stat">iTime PM<strong id="ds-ipm">—</strong></span>
     <span class="d-stat">Agg. PM Eff.<strong id="ds-peff" style="color:var(--link)">—</strong></span>
   </div>
+  <div id="drawer-months" role="group" aria-label="Closed by month" hidden></div>
   <div id="drawer-body">
     <table id="drawer-table">
       <thead><tr>
         <th onclick="drawerSort(0,'str',this)">Project Name<span class="si"></span></th>
         <th onclick="drawerSort(1,'str',this)">Job Book<span class="si"></span></th>
+        <th onclick="drawerSort(1.5,'str',this)" title="Month of actual close of field, the same as the Month filter">Closed<span class="si"></span></th>
         <th onclick="drawerSort(2,'date',this)">First Log<span class="si"></span></th>
         <th onclick="drawerSort(3,'date',this)">Last Log<span class="si"></span></th>
         <th onclick="drawerSort(4,'str',this)">SW<span class="si"></span></th>
@@ -3546,7 +3553,7 @@ window.toggleWho=function(btn,jb){
   btn.setAttribute('aria-expanded',String(!open));
   if(open){nx.remove();return}
   const row=document.createElement('tr'),n=G.projects.filter(p=>p.jb===jb).length;row.className='who-row';
-  row.innerHTML=`<td colspan="21"><div class="who-in">${n>1?`<p>Hours for the whole job number (${n} projects share it).</p>`:''}${whoTable(jb)}</div></td>`;
+  row.innerHTML=`<td colspan="22"><div class="who-in">${n>1?`<p>Hours for the whole job number (${n} projects share it).</p>`:''}${whoTable(jb)}</div></td>`;
   tr.after(row);
 };
 
@@ -4131,7 +4138,7 @@ function openDrawer(title,subtitle,projects,personType=null,person=null,pe=null)
   $$('th-sde').textContent=personType==='sd'?'Own SD eff.':'SD Eff.';$$('th-pme').textContent=personType==='pm'?'Own PM eff.':'PM Eff.';
   $$('drawer-h3').textContent=title;
   $$('drawer-sub').textContent=subtitle;
-  $$('drawer-srch').value='';
+  $$('drawer-srch').value='';_drawerMonth=null;renderDrawerMonths(_drawerProjects);
   renderDrawerStats(_drawerFiltered);
   renderDrawerRows(_drawerFiltered);
   const d=document.getElementById('drawer');
@@ -4231,7 +4238,7 @@ function renderDrawerRows(ps){
 
   const splitLabel='';
   const totalRow=`<tr class="tot" style="background:var(--surface2);border-top:2px solid var(--border2);position:sticky;bottom:0">
-    <td style="font-weight:700;font-size:13px;color:var(--text);letter-spacing:.3px;background:var(--surface2);border-bottom:1px solid var(--border2)" colspan="${N?5:8}">TOTAL <span style="color:var(--dim);font-size:12px;font-weight:400">(${ps.length}${ps.length<every.length?' of '+every.length:''} projects)${splitLabel}</span></td>
+    <td style="font-weight:700;font-size:13px;color:var(--text);letter-spacing:.3px;background:var(--surface2);border-bottom:1px solid var(--border2)" colspan="${N?6:9}">TOTAL <span style="color:var(--dim);font-size:12px;font-weight:400">(${ps.length}${ps.length<every.length?' of '+every.length:''} projects)${splitLabel}</span></td>
     <td class="mono" style="font-weight:700;color:var(--text)">${ps.some(p=>p.budget_sd>0)?Math.round(ps.reduce((s,p)=>s+p.budget_sd,0)).toLocaleString():'—'}</td>
     <td class="mono" style="font-weight:700;color:var(--text)">${rISD.toLocaleString()}</td>
 <td class="mono" style="display:${isPersonView?'':'none'};font-weight:700;color:var(--purple)">${own?h1(own.b):''}</td>
@@ -4254,6 +4261,7 @@ function renderDrawerRows(ps){
     return`<tr${on?'':' class="pe-off"'}>
     <td style="max-width:220px;overflow:hidden;text-overflow:ellipsis;font-weight:500" title="${p.name}">${_drawerPe?`<input type="checkbox" class="pe-tick" aria-label="Count this project" title="Count this project" ${on?'checked':''} data-tick="${i}">`:''}<button class="who-btn" aria-expanded="false" aria-label="Show who logged hours" title="Show who logged hours" onclick="toggleWho(this,'${p.jb}')">›</button>${p.name||'—'}</td>
     <td class="mono" style="color:var(--dim);font-size:12px">${p.jb}${p.shared>1?`<span title="${p.shared} rows share this JobBook. Budget and hours shown are 1/${p.shared} of its total." style="margin-left:6px;padding:1px 6px;border-radius:5px;background:var(--surface3);color:var(--text);cursor:help">1/${p.shared}</span>`:''}</td>
+    <td style="font-size:12.5px;color:var(--text);white-space:nowrap">${p.monthKey?_mFmt(p.monthKey):'—'}</td>
     <td class="mono" style="font-size:12px;color:var(--accent)">${fmtDate(p.dateFirst)}</td>
     <td class="mono" style="font-size:12px;color:var(--link)">${fmtDate(p.dateLast)}</td>
     <td style="font-size:12px;color:var(--dim)">${sn(p.sw||'—')}</td>
@@ -4276,9 +4284,19 @@ function renderDrawerRows(ps){
   </tr>`;}).join('')+totalRow;
 }
 
+// One person: how many of their projects closed in each month. A click shows only that month, a second click all again.
+let _drawerMonth=null;
+function renderDrawerMonths(list){
+  const box=$$('drawer-months'),by={};
+  if(_drawerPerson)for(const p of list){const k=p.monthKey||'';by[k]=(by[k]||0)+1}
+  const keys=Object.keys(by).sort((a,b)=>(a==='')-(b==='')||a.localeCompare(b));
+  box.hidden=!keys.length;
+  box.innerHTML='<span>Closed by month</span>'+keys.map(k=>`<button type="button" data-m="${k}" aria-pressed="${_drawerMonth===k}">${k?_mFmt(k):'No month'} <b>${by[k]}</b></button>`).join('');
+  box.onclick=e=>{const b=e.target.closest('button');if(!b)return;const m=b.dataset.m;_drawerMonth=_drawerMonth===m?null:m;drawerSearch($$('drawer-srch').value);const n=box.querySelector(`[data-m="${m}"]`);if(n)n.focus()};
+}
 function drawerSearch(q){
   q=q.toLowerCase();
-  _drawerFiltered=_drawerProjects.filter(p=>
+  const found=_drawerProjects.filter(p=>
     (p.name||'').toLowerCase().includes(q)||
     (p.jb||'').toLowerCase().includes(q)||
     (p.sw||'').toLowerCase().includes(q)||
@@ -4286,16 +4304,26 @@ function drawerSearch(q){
     (p.pm||'').toLowerCase().includes(q)||
     (p.clientCountry||'').toLowerCase().includes(q)
   );
+  if(_drawerMonth!==null&&!found.some(p=>(p.monthKey||'')===_drawerMonth))_drawerMonth=null;
+  renderDrawerMonths(found);
+  _drawerFiltered=_drawerMonth===null?found:found.filter(p=>(p.monthKey||'')===_drawerMonth);
+  if(_drawerSortCol>=0)drawerOrder();
   renderDrawerStats(_drawerFiltered);
   renderDrawerRows(_drawerFiltered);
 }
 
 function drawerSort(col,type,thEl){
   const dir=(_drawerSortCol===col&&_drawerSortDir==='desc')?'asc':'desc';
-  _drawerSortCol=col; _drawerSortDir=dir;
+  _drawerSortCol=col; _drawerSortDir=dir; _drawerSortType=type;
   document.querySelectorAll('#drawer-table thead th').forEach(th=>th.classList.remove('asc','desc'));
   thEl.classList.add(dir);
-  const key={0:'name',1:'jb',2:'dateFirst',3:'dateLast',4:'sw',5:'qa',6:'pm',7:'clientCountry',8:'budget_sd',9:'itime_sd',11:'sd_eff',12:'budget_pm',13:'itime_pm',14:'pm_eff',15:'fieldCountries',16:'iqVer',17:'delta_sd',18:'delta_pm',19:'cancelled'}[col];
+  drawerOrder();
+  renderDrawerRows(_drawerFiltered);
+}
+let _drawerSortType='str';
+function drawerOrder(){
+  const col=_drawerSortCol,dir=_drawerSortDir,type=_drawerSortType;
+  const key={0:'name',1:'jb',1.5:'monthKey',2:'dateFirst',3:'dateLast',4:'sw',5:'qa',6:'pm',7:'clientCountry',8:'budget_sd',9:'itime_sd',11:'sd_eff',12:'budget_pm',13:'itime_pm',14:'pm_eff',15:'fieldCountries',16:'iqVer',17:'delta_sd',18:'delta_pm',19:'cancelled'}[col];
   const N=_drawerPerson,T=_drawerPersonType;
   const val=p=>col===10?roleB(p,N,T):col===10.5?ownH(p,N,T):N&&((col===11&&T==='sd')||(col===14&&T==='pm'))?ownEff(p,N,T):p[key];
   _drawerFiltered.sort((a,b)=>{
@@ -4307,17 +4335,17 @@ function drawerSort(col,type,thEl){
     av=parseFloat(av)||0;bv=parseFloat(bv)||0;
     return dir==='asc'?av-bv:bv-av;
   });
-  renderDrawerRows(_drawerFiltered);
 }
 
 function exportDrawerCSV(){
   const N=_drawerPerson,T=_drawerPersonType,isPersonCSV=!!N;
-  const hdr=['Project Name','Job Book','First Log Date','Last Log Date','SW','QA','PM','Client Country','iTime SD (h)','Total Budget SD (h)',...(isPersonCSV?['Role Budget (h)','Own Hours (h)','Own Eff %']:[]),'SD Eff %','iTime PM (h)','Budget PM (h)','PM Eff %','Field Countries','Forecast Version','Budget Δ SD (h)','Budget Δ PM (h)','Cancelled',...(_drawerPe?['Counted']:[])];
+  const hdr=['Project Name','Job Book','Closed','First Log Date','Last Log Date','SW','QA','PM','Client Country','iTime SD (h)','Total Budget SD (h)',...(isPersonCSV?['Role Budget (h)','Own Hours (h)','Own Eff %']:[]),'SD Eff %','iTime PM (h)','Budget PM (h)','PM Eff %','Field Countries','Forecast Version','Budget Δ SD (h)','Budget Δ PM (h)','Cancelled',...(_drawerPe?['Counted']:[])];
   const _sf=1;
   const _effB=p=>p.budget_sd>0?p.budget_sd*_sf:0;
   const rows=_drawerFiltered.map(p=>[
     `"${(p.name||'').replace(/"/g,'""')}"`,
     `"${p.jb}"`,
+    `"${p.monthKey?_mFmt(p.monthKey):''}"`,
     `"${fmtDate(p.dateFirst)}"`,
     `"${fmtDate(p.dateLast)}"`,
     `"${(p.sw||'').replace(/"/g,'""')}"`,
@@ -4346,7 +4374,7 @@ function exportDrawerCSV(){
   const aggPM=totBPM>0?(totBPM-ps.filter(p=>p.budget_pm>0).reduce((s,p)=>s+p.itime_pm,0))/totBPM*100:null;
   const totalRow=[
     `"TOTAL (${ps.length} projects)"`,
-    '""','""','""','""','""','""','""',
+    '""','""','""','""','""','""','""','""',
     Math.round(totISD),
     ps.some(p=>p.budget_sd>0)?Math.round(ps.reduce((s,p)=>s+p.budget_sd,0)):'',
     ...(isPersonCSV?(o=>[o.b.toFixed(1),o.all.toFixed(1),o.eff!=null?o.eff.toFixed(1):''])(ownTot(ps,N,T)):[]),
